@@ -8,10 +8,41 @@
 <body class="bg-light">
     <div class="container mt-5">
         <div class="card shadow-sm p-4 border-primary">
-            <h2>Lecturer Review Dashboard</h2>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2>Lecturer Review Dashboard</h2>
+                <div>
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">Main Dashboard</a>
+                    <a href="{% url 'logout' %}" class="btn btn-danger btn-sm ms-2">Logout</a>
+                </div>
+            </div>
             <p>Authorized access granted for <strong>{{ user.username }}</strong>.</p>
-            <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
-            <a href="{% url 'logout' %}" class="btn btn-danger ms-2">Logout</a>
+            <table class="table table-striped">
+                <thead>
+                    <tr><th>Student</th><th>Company</th><th>Position</th><th>Status</th><th>Decision</th></tr>
+                </thead>
+                <tbody>
+                    {% for req in review_queue %}
+                    <tr>
+                        <td>{{ req.student.username }}</td>
+                        <td>{{ req.company_name }}</td>
+                        <td>{{ req.position }}</td>
+                        <td>{{ req.status }}</td>
+                        <td>
+                            <form method="POST" action="{% url 'update_request_status' req.pk 'approve' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form method="POST" action="{% url 'update_request_status' req.pk 'reject' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">No internship requests submitted yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 </body>
